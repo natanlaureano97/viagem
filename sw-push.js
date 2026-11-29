@@ -24,7 +24,8 @@ self.addEventListener('notificationclick', (evento) => {
   evento.waitUntil((async () => {
     const abertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of abertas) {
-      if (c.url.startsWith(self.registration.scope)) { await c.focus(); try { await c.navigate(link); } catch (_) { /* iOS */ } return; }
+      // app já aberto: avisa o app para ir até a tela do aviso (no iPhone, navigate não funciona)
+      if (c.url.startsWith(self.registration.scope)) { await c.focus(); try { c.postMessage({ tipo: 'aviso', link }); } catch (_) { /* ok */ } try { await c.navigate(link); } catch (_) { /* iOS */ } return; }
     }
     await self.clients.openWindow(link);
   })());
